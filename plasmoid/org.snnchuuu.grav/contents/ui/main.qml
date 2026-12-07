@@ -409,7 +409,11 @@ PlasmoidItem {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
-                        Qt.openUrlExternally(root.latestReleaseUrl)
+                        root.statusText = "Güncelleniyor (" + root.latestVersion + ")..."
+                        root.bubbleText = "Güncelleniyor..."
+                        root.bubbleVisible = true
+                        root.bubbleUntil = root.animTime + 10.0
+                        cmdRunner.connectSource("bash -c 'if [ -x \"$HOME/Projects/grav/grav/self_update.sh\" ]; then \"$HOME/Projects/grav/grav/self_update.sh\" \"" + root.latestVersion + "\"; else curl -fsSL https://raw.githubusercontent.com/Snnchuuu/Grav/main/grav/self_update.sh | bash -s -- \"" + root.latestVersion + "\"; fi'")
                         root.expanded = false
                     }
                 }
