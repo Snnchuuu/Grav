@@ -24,6 +24,8 @@ PlasmoidItem {
     property real lastHookTs: 0.0
     property real lastHookAnimTime: 0.0
     property bool agyBusy: false
+    property string latestVersion: ""
+    property string latestReleaseUrl: "https://github.com/Snnchuuu/Grav/releases/latest"
     property real nextIdleRollT: 38.0
     property real nextNightNapT: 22.0
     property real nextChatterT: 28.0
@@ -36,6 +38,26 @@ PlasmoidItem {
         id: cmdRunner
         engine: "executable"
         onNewData: (sourceName, data) => disconnectSource(sourceName)
+    }
+
+    // One-shot GitHub Releases update check on startup
+    Plasma5Support.DataSource {
+        id: updateChecker
+        engine: "executable"
+        connectedSources: ["curl -fsSL --max-time 4 https://api.github.com/repos/Snnchuuu/Grav/releases/latest 2>/dev/null"]
+        onNewData: (sourceName, data) => {
+            disconnectSource(sourceName)
+            var out = (data["stdout"] || "").trim()
+            if (!out) return
+            try {
+                var rel = JSON.parse(out)
+                var tag = (rel.tag_name || "").trim()
+                if (tag && tag.replace(/^v/i, "") !== "0.1.0") {
+                    root.latestVersion = tag
+                    if (rel.html_url) root.latestReleaseUrl = rel.html_url
+                }
+            } catch (e) {}
+        }
     }
 
     Plasma5Support.DataSource {
@@ -358,6 +380,36 @@ PlasmoidItem {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
                         cmdRunner.connectSource("bash -c 'if pgrep -f \"python3 -m grav\" >/dev/null 2>&1; then pkill -f \"python3 -m grav\"; else cd \"$HOME/Projects/grav\" && nohup env DISPLAY=\"${DISPLAY:-:0}\" QT_QPA_PLATFORM=xcb python3 -m grav >/dev/null 2>&1 & fi'")
+                        root.expanded = false
+                    }
+                }
+            }
+
+            // Auto-appearing Update Button (only visible when a newer GitHub Release exists!)
+            Rectangle {
+                visible: root.latestVersion !== ""
+                Layout.fillWidth: true
+                implicitHeight: 34
+                radius: 8
+                color: updMa.containsMouse ? "#facc15" : "#26facc15"
+                border.color: "#facc15"
+                border.width: 1
+
+                QQC2.Label {
+                    anchors.centerIn: parent
+                    text: "Yeni Sürüme Güncelle (" + root.latestVersion + ") ✨"
+                    font.pointSize: 8.8
+                    font.bold: true
+                    color: updMa.containsMouse ? "#0f172a" : "#fef08a"
+                }
+
+                MouseArea {
+                    id: updMa
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        Qt.openUrlExternally(root.latestReleaseUrl)
                         root.expanded = false
                     }
                 }
