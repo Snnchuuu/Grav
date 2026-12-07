@@ -8,6 +8,7 @@ import math
 import random
 import subprocess
 import time
+import webbrowser
 from dataclasses import dataclass
 from enum import Enum, auto
 from pathlib import Path
@@ -28,6 +29,7 @@ from PySide6.QtGui import (
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon, QWidget
 
 from grav.sprites import BODY_GRID, GLASSES_GRID, PALETTE
+from grav.updater import check_for_updates_async
 
 
 class GravState(Enum):
@@ -121,6 +123,10 @@ class GravPet(QWidget):
         self._agy_busy = False
         self._status_pill: str = ""
         self._status_pill_until: float = 0.0
+        self._available_update: tuple[str, str] | None = None
+
+        # Non-blocking GitHub Release update check (runs 3s after startup)
+        QTimer.singleShot(3000, lambda: check_for_updates_async(self._on_update_found))
 
         # Build crisp pixel-art Grav icon for Window & System Tray (no python3 taskbar entry!)
         self.grav_icon = self._build_grav_icon()
@@ -241,6 +247,11 @@ class GravPet(QWidget):
         self.temp_state_until = 0.0
         if mode == GravState.HAPPY:
             self._spawn_sparkles(12, burst=True)
+
+    def _on_update_found(self, tag: str, url: str) -> None:
+        self._available_update = (tag, url)
+        self._status_pill = f"Yeni sürüm: {tag} ✨"
+        self._status_pill_until = time.monotonic() + 8.0
 
     def trigger_barrel_roll(self) -> None:
         self.rolling = True
@@ -557,6 +568,13 @@ class GravPet(QWidget):
         act_patrol = QAction(patrol_label, self)
         act_patrol.triggered.connect(self._toggle_patrol)
         menu.addAction(act_patrol)
+
+        if self._available_update is not None:
+            upd_tag, upd_url = self._available_update
+            menu.addSeparator()
+            act_upd = QAction(f"Güncelleme Mevcut ({upd_tag}) ✨", self)
+            act_upd.triggered.connect(lambda: webbrowser.open(upd_url))
+            menu.addAction(act_upd)
 
         menu.addSeparator()
 
