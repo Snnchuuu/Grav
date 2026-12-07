@@ -1,0 +1,20 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "gunsinan9@gmail.com",
+                "Name": "Sinan Gün (@Snnchuuu)"
+            }
+        ],
+        "Category": "Fun and Games",
+        "Description": "Lightweight anti-gravity pixel-art taskbar pet & live Antigravity companion.",
+        "Icon": "face-smile",
+        "Id": "org.snnchuuu.grav",
+        "License": "MIT",
+        "Name": "Grav",
+        "Version": "0.1.0",
+        "Website": "https://github.com/Snnchuuu/Grav"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
