@@ -379,7 +379,7 @@ PlasmoidItem {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
-                        cmdRunner.connectSource("bash -c 'if pgrep -f \"python3 -m grav\" >/dev/null 2>&1; then pkill -f \"python3 -m grav\"; else cd \"$HOME/Projects/grav\" && nohup env DISPLAY=\"${DISPLAY:-:0}\" QT_QPA_PLATFORM=xcb python3 -m grav >/dev/null 2>&1 & fi'")
+                        cmdRunner.connectSource("bash \"$HOME/Projects/grav/grav/toggle_desktop.sh\" " + Date.now())
                         root.expanded = false
                     }
                 }
